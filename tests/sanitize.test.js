@@ -165,3 +165,17 @@ test('v2: pagato da altri con totale e partecipanti (RF-W3 rivisto)', () => {
   assert.equal(r.stats.repaired, 1);
   assert.deepEqual(r.people.map(p => p.id).sort(), ['gi', 'lu', 'ma']); // segnaposto anche per shareWith
 });
+
+test('ricorrenti a rate: i campi del piano si conservano solo se coerenti', () => {
+  const base = { name: 'Auto', amount: 333.33, type: 'expense', cat: 'auto', sub: 'Finanziamento', freq: 'monthly', nextDue: '2027-02-10' };
+  const ok = Sanitize.recurring({ ...base, start: '2027-01-10', count: 3, done: 1, total: 1000, day: 10, closedAt: '2027-01-20', extra: 1 });
+  assert.deepEqual(ok, { ...base, day: 10, start: '2027-01-10', count: 3, done: 1, total: 1000, closedAt: '2027-01-20' });
+  // done oltre count → limitato; totale incoerente con la rata → scartato
+  const r = Sanitize.recurring({ ...base, start: '2027-01-10', count: 3, done: 9, total: 50 });
+  assert.equal(r.done, 3);
+  assert.equal('total' in r, false);
+  // senza start o con count non valido: resta una ricorrente senza fine, identica a prima
+  for (const bad of [{ count: 3 }, { start: '2027-01-10', count: 0 }, { start: '2027-1-10', count: 3 }, { start: '2027-01-10', count: 2.5 }, { day: 32 }]) {
+    assert.deepEqual(Sanitize.recurring({ ...base, ...bad }), legacy.sanitizeRecurring(base), JSON.stringify(bad));
+  }
+});

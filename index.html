@@ -166,38 +166,25 @@
   <h1 class="page-title">Altro</h1>
   <div class="menu-list">
     <button class="menu-item" data-open="budget"><span class="ico">🎯</span><span class="info"><b>Budget</b><small id="menuBudgetSub">budget mensili e obiettivo di risparmio</small></span><span class="chev">›</span></button>
-    <button class="menu-item" data-open="recurring"><span class="ico">🔁</span><span class="info"><b>Spese ricorrenti</b><small id="menuRecSub">mensili e annuali, inserite in automatico</small></span><span class="chev">›</span></button>
+    <button class="menu-item" data-open="recurring"><span class="ico">🔁</span><span class="info"><b>Spese ricorrenti</b><small id="menuRecSub">mensili e annuali, anche a rate</small></span><span class="chev">›</span></button>
     <button class="menu-item" data-open="drive"><span class="ico">☁️</span><span class="info"><b>Backup Google Drive</b><small id="menuDriveSub">backup automatico mensile</small></span><span class="chev">›</span></button>
     <button class="menu-item" data-open="data"><span class="ico">🗂️</span><span class="info"><b>Dati</b><small>esporta, importa, cancella</small></span><span class="chev">›</span></button>
   </div>
 </section>
 
+<!-- RICORRENTI: lista, form e dettaglio dei piani a rate, disegnati da recurring-ui.js -->
 <section id="view-recurring" class="view" data-parent="settings">
   <button class="back-link" data-back="settings">‹ Altro</button>
   <h1 class="page-title">Spese ricorrenti</h1>
-  <div class="card">
-    <div id="recList"></div>
-    <div class="row"><input type="text" id="recName" placeholder="Nome (es. Netflix, Stipendio)"></div>
-    <div class="row">
-      <select id="recType">
-        <option value="expense">Uscita</option>
-        <option value="income">Entrata</option>
-      </select>
-      <input type="number" id="recAmount" placeholder="Importo €" inputmode="decimal" step="0.01" min="0">
-      <select id="recFreq">
-        <option value="monthly">Mensile</option>
-        <option value="yearly">Annuale</option>
-      </select>
-    </div>
-    <div class="row">
-      <select id="recCat"></select>
-      <select id="recSub"></select>
-    </div>
-    <div class="row">
-      <input type="date" id="recStart" title="Prima scadenza">
-    </div>
-    <button class="btn-primary" id="recAddBtn">Aggiungi ricorrente</button>
-  </div>
+  <div id="recBody"></div>
+</section>
+<section id="view-recurring-form" class="view" data-parent="settings">
+  <button class="back-link" data-back="recurring">‹ Spese ricorrenti</button>
+  <div id="recForm"></div>
+</section>
+<section id="view-recurring-plan" class="view" data-parent="settings">
+  <button class="back-link" data-back="recurring">‹ Spese ricorrenti</button>
+  <div id="recPlanBody"></div>
 </section>
 
 <section id="view-drive" class="view" data-parent="settings">
@@ -278,6 +265,7 @@
 <script src="snapshots.js"></script>
 <script src="db.js"></script>
 <script src="money.js"></script>
+<script src="schedule.js"></script>
 <script src="ledger.js"></script>
 <script src="sanitize.js"></script>
 <script src="backup.js"></script>
@@ -289,5 +277,6 @@
 <script src="split-ui.js"></script>
 <script src="people-ui.js"></script>
 <script src="events-ui.js"></script>
+<script src="recurring-ui.js"></script>
 </body>
 </html>

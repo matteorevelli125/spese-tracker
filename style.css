@@ -814,3 +814,63 @@ select { appearance: none; }
 
 /* Movimenti: pagina successiva */
 .list-more { display: block; width: 100%; margin-top: 16px; }
+
+/* ---------- Ricorrenti e piani a rate (docs/studio-ricorrenti-rate.md) ---------- */
+.rec-hero { margin: 0 0 4px; }
+.rec-hero .lbl:first-child { margin-top: 0; }
+.rec-hero > small { font: 600 12px/1.4 'Manrope'; color: var(--muted); }
+.rec-hero > small b { color: var(--text); font-weight: 800; }
+.rec-hero .kpi3 { margin-top: 6px; }
+.rec-list { display: flex; flex-direction: column; background: var(--surface); border: var(--stroke) solid var(--line);
+  border-radius: 16px; overflow: hidden; }
+.rec-list.rec-closed { margin-top: 10px; }
+.rec-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; cursor: pointer;
+  background: transparent; border: none; color: var(--text); font: inherit; }
+.rec-row + .rec-row { border-top: 1px solid var(--divider); }
+.rec-row:active { background: var(--card); }
+.rec-row .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--card); display: inline-flex; align-items: center;
+  justify-content: center; font-size: 17px; flex-shrink: 0; }
+.rec-row.income .ico { background: var(--accent-soft); }
+.rec-row .info { flex: 1; min-width: 0; }
+.rec-row .t { display: block; font: 800 14px/1.15 'Manrope'; }
+.rec-row .t .tag { height: 18px; font-size: 9.5px; vertical-align: 1px; }
+.rec-row small { display: block; margin-top: 2px; font: 600 11.5px/1.3 'Manrope'; color: var(--muted); }
+.rec-row .r { text-align: right; font: 800 14px/1 'Manrope'; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec-row .r small { margin-top: 4px; font-size: 10.5px; }
+.rec-row.income .r { color: var(--accent); }
+.rec-row.closed { opacity: .6; }
+.rec-prog { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.rec-prog .bar { flex: 1; height: 6px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.rec-prog .bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.rec-prog > span:last-child { font: 800 10.5px/1 'Manrope'; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec-prog.big { margin-top: 8px; }
+.rec-prog.big .bar { height: 10px; }
+#recBody > .btn-primary { margin-top: 14px; }
+#recBody > .section-label:first-child { margin-top: 4px; }
+.rec-rata { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.rec-rata + .rec-rata { border-top: 1px solid var(--divider); }
+.rec-rata .n { width: 34px; height: 34px; border-radius: 11px; background: var(--card); display: inline-flex; align-items: center;
+  justify-content: center; font: 800 11.5px/1 'Manrope'; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.rec-rata.next .n { background: var(--accent); color: var(--on-accent); }
+.rec-rata.paid .n { background: var(--accent-soft); color: var(--accent); }
+.rec-rata.paid b, .rec-rata.paid .v, .rec-rata.skip b, .rec-rata.skip .v { color: var(--muted); }
+.rec-rata .info { flex: 1; min-width: 0; }
+.rec-rata b { display: block; font: 800 14px/1.15 'Manrope'; }
+.rec-rata small { display: block; margin-top: 2px; font: 600 11.5px/1.2 'Manrope'; color: var(--muted); }
+.rec-rata .v { font: 800 14px/1 'Manrope'; font-variant-numeric: tabular-nums; }
+.rec-list .rec-more { margin: 0; border: none; border-top: 1px solid var(--divider); border-radius: 0; }
+.rec-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.rec-actions .btn-secondary.danger { color: var(--danger); }
+#recForm .add-head { margin-bottom: 14px; }
+#recForm .section-label { margin: 20px 0 10px; }
+#recForm .seg { margin-bottom: 10px; }
+#recForm .field-row .val { display: flex; align-items: center; gap: 6px; color: var(--faint); font: 700 14px/1 'Manrope'; white-space: nowrap; }
+#recForm .field-row .val.on { color: var(--text); }
+.field-row .hint { font: 700 12px/1 'Manrope'; color: var(--accent); }
+.rec-sum { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft);
+  border: var(--stroke) solid var(--ink); box-shadow: var(--block-shadow); }
+.rec-sum .t { font: 800 15px/1.25 'Manrope'; }
+.rec-sum .s { margin-top: 4px; font: 600 12px/1.45 'Manrope'; color: var(--muted); }
+.rec-sum .s b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.rec-err { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #ffe6df; color: #b3301b; font: 700 12.5px/1.4 'Manrope'; }
+@media (prefers-color-scheme: dark) { .rec-err { background: #3a1812; color: #ff8a78; } }

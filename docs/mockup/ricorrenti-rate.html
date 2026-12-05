@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Ricorrenti a rate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* ---------- Galleria (solo mockup, come condivise.html) ---------- */
+body { height: auto; overflow: auto; display: block; background: var(--bg); }
+.gal-head { max-width: 1240px; margin: 0 auto; padding: 28px 20px 8px; }
+.gal-head h1 { font: 800 28px/1.1 'Manrope'; letter-spacing: -.02em; }
+.gal-head p { font: 600 13.5px/1.5 'Manrope'; color: var(--muted); margin-top: 8px; max-width: 760px; }
+.gal-sec { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.gal-sec > h2 { margin-top: 36px; }
+.gal { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.shot { width: 375px; max-width: 100%; }
+.cap { margin: 10px 4px 0; font: 600 12.5px/1.45 'Manrope'; color: var(--muted); }
+.cap b { color: var(--text); font-weight: 800; }
+.cap .ids { display: inline-block; margin-top: 4px; font: 700 10.5px/1 'Manrope'; letter-spacing: .04em; color: var(--accent); }
+
+.phone { position: relative; width: 375px; max-width: 100%; min-height: 760px; display: flex; flex-direction: column;
+  background: var(--bg); border: 2px solid var(--ink); border-radius: 34px; overflow: hidden; box-shadow: 0 6px 0 var(--ink); }
+.phone .scr { flex: 1; padding: 18px 20px 24px; }
+.phone nav { height: 64px; flex: 0 0 auto; }
+.phone nav button { pointer-events: none; }
+
+/* ---------- Componenti nuovi (prefisso mo-) ---------- */
+.mo-seg { display: flex; gap: 2px; background: var(--surface); border: var(--stroke) solid var(--ink); border-radius: var(--radius-pill); padding: 3px; }
+.mo-seg button { flex: 1; border: none; background: transparent; height: 34px; border-radius: var(--radius-pill);
+  font: 700 13px/1 'Manrope'; color: var(--muted); }
+.mo-seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.mo-seg.sm button { height: 30px; font-size: 12.5px; }
+
+.field-row .val { font: 700 14px/1 'Manrope'; color: var(--faint); display: flex; white-space: nowrap; align-items: center; gap: 6px; }
+.field-row .val.on { color: var(--text); }
+.field-row .val .chev { color: var(--faint); font-weight: 800; }
+.field-row .val .hint { font: 700 12px/1 'Manrope'; color: var(--accent); }
+.field-row.sel { background: var(--accent-soft); }
+.field-row.err .val { color: var(--danger); }
+.mo-form .section-label { margin: 20px 0 10px; }
+.mo-form .field-list { margin-top: 0; }
+.mo-block { margin-bottom: 10px; }
+
+.mo-sum { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); border: var(--stroke) solid var(--ink);
+  box-shadow: var(--block-shadow); }
+.mo-sum .t { font: 800 15px/1.25 'Manrope'; }
+.mo-sum .s { font: 600 12px/1.45 'Manrope'; color: var(--muted); margin-top: 4px; }
+.mo-sum .s b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mo-err { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #ffe6df; color: #b3301b; font: 700 12.5px/1.4 'Manrope'; }
+.mo-warn { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff0d1; color: #8a5200; font: 700 12.5px/1.4 'Manrope'; }
+@media (prefers-color-scheme: dark) {
+  .mo-err { background: #3a1812; color: #ff8a78; }
+  .mo-warn { background: #3a2a0e; color: #ffc267; }
+}
+
+/* Lista piani */
+.mo-hero { background: var(--surface); border: var(--stroke) solid var(--ink); box-shadow: var(--block-shadow);
+  border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 18px; }
+.mo-hero .lbl { font: 700 12px/1 'Manrope'; color: var(--muted); }
+.mo-hero .big { font: 800 32px/1.1 'Manrope'; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.mo-hero .s { font: 600 12px/1.4 'Manrope'; color: var(--muted); margin-top: 4px; }
+.mo-hero .s b { color: var(--text); font-weight: 800; }
+.mo-list { background: var(--surface); border: var(--stroke) solid var(--line); border-radius: 16px; overflow: hidden; }
+.mo-li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.mo-li + .mo-li { border-top: 1px solid var(--divider); }
+.mo-li .ico { width: 38px; height: 38px; border-radius: 12px; background: var(--card); display: inline-flex; align-items: center;
+  justify-content: center; font-size: 17px; flex-shrink: 0; }
+.mo-li.income .ico { background: var(--accent-soft); }
+.mo-li .info { flex: 1; min-width: 0; }
+.mo-li .t { font: 800 14px/1.15 'Manrope'; }
+.mo-li .s { font: 600 11.5px/1.3 'Manrope'; color: var(--muted); margin-top: 2px; }
+.mo-li .r { text-align: right; font: 800 14px/1 'Manrope'; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-li .r small { display: block; font: 600 10.5px/1 'Manrope'; color: var(--muted); margin-top: 4px; }
+.mo-li.income .r { color: var(--accent); }
+.mo-li.done { opacity: .55; }
+.mo-li .chev { color: var(--faint); font: 800 16px/1 'Manrope'; }
+.mo-prog { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.mo-prog .bar { flex: 1; height: 6px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.mo-prog .bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.mo-prog span { font: 800 10.5px/1 'Manrope'; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-badge { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--radius-pill); margin-left: 6px;
+  background: var(--card); color: var(--muted); font: 800 9.5px/1 'Manrope'; letter-spacing: .05em; vertical-align: 2px; }
+.mo-badge.rate { background: var(--accent-soft); color: var(--accent); }
+.mo-collapse { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 14px 16px;
+  border-radius: 16px; border: var(--stroke) dashed var(--line); font: 800 13.5px/1 'Manrope'; color: var(--muted); }
+.mo-new { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Dettaglio */
+.mo-back { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 800 13px/1 'Manrope'; color: var(--accent); }
+.mo-ring { display: flex; align-items: center; gap: 14px; }
+.mo-ring .em { width: 50px; height: 50px; border-radius: 15px; background: var(--card); border: var(--stroke) solid var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 23px; flex-shrink: 0; }
+.mo-ring .t { font: 800 18px/1.15 'Manrope'; }
+.mo-ring .s { font: 600 12px/1.3 'Manrope'; color: var(--muted); margin-top: 3px; }
+.mo-kpi { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 14px; }
+.mo-kpi > div { padding: 10px 9px; border-radius: 12px; background: var(--card); display: flex; flex-direction: column; gap: 5px; }
+.mo-kpi .lbl { font: 800 9px/1.15 'Manrope'; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mo-kpi b { font: 800 15px/1 'Manrope'; font-variant-numeric: tabular-nums; }
+.mo-tl .mo-li { padding: 10px 14px; }
+.mo-tl .n { width: 34px; height: 34px; border-radius: 11px; background: var(--card); display: inline-flex; align-items: center;
+  justify-content: center; font: 800 11.5px/1 'Manrope'; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.mo-tl .mo-li.next .n { background: var(--accent); color: var(--on-accent); }
+.mo-tl .mo-li.paid .n { background: var(--accent-soft); color: var(--accent); }
+.mo-tl .mo-li.paid .t, .mo-tl .mo-li.paid .r { color: var(--muted); }
+.mo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.mo-actions .btn-secondary.danger { color: var(--danger); }
+
+/* Dialoghi */
+.mo-dim { position: absolute; inset: 0; background: rgba(10,15,12,.55); z-index: 15; }
+.mo-dialog { position: absolute; left: 22px; right: 22px; top: 50%; transform: translateY(-50%); z-index: 16;
+  background: var(--surface); border: var(--stroke) solid var(--ink); box-shadow: var(--block-shadow);
+  border-radius: var(--radius-lg); padding: 20px; }
+.mo-dialog h3 { font: 800 18px/1.2 'Manrope'; margin-bottom: 4px; }
+.mo-dialog .sub { font: 600 12.5px/1.45 'Manrope'; color: var(--muted); }
+.mo-dialog .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.mo-dialog .btn-primary { margin-top: 0; }
+.mo-dialog .btn-secondary { width: 100%; }
+.mo-link { background: none; border: none; font: 800 13px/1 'Manrope'; color: var(--muted); padding: 10px; }
+.mo-radio { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: var(--stroke) solid var(--line); margin-top: 10px; }
+.mo-radio.on { border-color: var(--ink); box-shadow: var(--block-shadow); background: var(--accent-soft); }
+.mo-radio .dot { width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--ink); flex-shrink: 0; margin-top: 1px; background: var(--surface); }
+.mo-radio.on .dot { background: radial-gradient(circle, var(--ink) 0 4px, var(--surface) 5px); }
+.mo-radio .t { font: 800 14px/1.2 'Manrope'; }
+.mo-radio .s { font: 600 12px/1.4 'Manrope'; color: var(--muted); margin-top: 3px; }
+
+/* Movimenti */
+.day-h { display: flex; justify-content: space-between; font: 800 12px/1 'Manrope'; color: var(--muted); letter-spacing: .04em; margin: 16px 2px 8px; }
+.mo-exps { background: var(--surface); border: var(--stroke) solid var(--line); border-radius: 16px; overflow: hidden; }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--radius-pill);
+  background: var(--card); font: 700 10.5px/1 'Manrope'; color: var(--muted); white-space: nowrap; }
+.tag.rate { background: var(--accent-soft); color: var(--accent); }
+.exp-item .info .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.mo-toast { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 18px; border-radius: var(--radius-pill); font: 600 12.5px/1 'Manrope'; white-space: nowrap; z-index: 5; }
+
+/* Altro: menu */
+.mo-menu .mo-li { padding: 15px 14px; }
+.new-pill { display: inline-flex; height: 17px; padding: 0 6px; align-items: center; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-accent); font: 800 9px/1 'Manrope'; letter-spacing: .06em; margin-left: 6px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V6M19 20v-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><circle cx="17" cy="10" r="2.6"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M14.5 15.2c.8-.5 1.6-.7 2.5-.7 2 0 3.6 1.3 4.2 3.5"/></g></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></g></symbol>
+</svg>
+
+<template id="nav-tpl">
+  <nav>
+    <button data-v="add"><svg class="ico"><use href="#i-add"/></svg>Aggiungi</button>
+    <button data-v="list"><svg class="ico"><use href="#i-list"/></svg>Movimenti</button>
+    <button data-v="stats"><svg class="ico"><use href="#i-stats"/></svg>Statistiche</button>
+    <button data-v="share"><svg class="ico"><use href="#i-share"/></svg>Condivise</button>
+    <button data-v="more"><svg class="ico"><use href="#i-more"/></svg>Altro</button>
+  </nav>
+</template>
+
+<header class="gal-head">
+  <h1>Mockup · Ricorrenti a rate, con inizio e fine</h1>
+  <p>Schermate statiche con lo stile reale dell'app (<code>style.css</code>), anche in tema scuro. Studio e piano in <code>docs/studio-ricorrenti-rate.md</code>.
+  Scenario: oggi è il <b>5 dicembre 2026</b>. Piani: finanziamento auto (36 rate), corso d'inglese (600 € in 6 rate), palestra fino a giugno; Netflix e stipendio restano senza fine.</p>
+</header>
+
+<!-- ============ 1. LISTA ============ -->
+<section class="gal-sec">
+  <h2>1 · Altro › Spese ricorrenti</h2>
+  <div class="gal">
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr">
+        <button class="back-link">‹ Altro</button>
+        <h1 class="page-title">Spese ricorrenti</h1>
+        <div class="mo-hero">
+          <div class="lbl">Rate ancora da pagare</div>
+          <div class="big">7.923,00 €</div>
+          <div class="s">3 piani attivi · prossima rata <b>10/12 · 100,00 €</b></div>
+        </div>
+        <div class="section-label">ATTIVE</div>
+        <div class="mo-list">
+          <div class="mo-li"><span class="ico">🚗</span>
+            <div class="info"><div class="t">Finanziamento auto</div><div class="s">Mensile · fino al 15/04/2029</div>
+              <div class="mo-prog"><span class="bar"><i style="width:19%"></i></span><span>7 / 36</span></div></div>
+            <div class="r">−250,00 €<small>il 15</small></div></div>
+          <div class="mo-li"><span class="ico">🎉</span>
+            <div class="info"><div class="t">Corso d'inglese</div><div class="s">Mensile · 600 € in 6 rate</div>
+              <div class="mo-prog"><span class="bar"><i style="width:33%"></i></span><span>2 / 6</span></div></div>
+            <div class="r">−100,00 €<small>il 10</small></div></div>
+          <div class="mo-li"><span class="ico">🎉</span>
+            <div class="info"><div class="t">Palestra</div><div class="s">Mensile · fino al 30/06/2027</div>
+              <div class="mo-prog"><span class="bar"><i style="width:36%"></i></span><span>4 / 11</span></div></div>
+            <div class="r">−39,00 €<small>il 20</small></div></div>
+          <div class="mo-li"><span class="ico">🔁</span>
+            <div class="info"><div class="t">Netflix</div><div class="s">Mensile · senza fine · prossima 12/12/2026</div></div>
+            <div class="r">−13,99 €</div></div>
+          <div class="mo-li income"><span class="ico">💰</span>
+            <div class="info"><div class="t">Stipendio</div><div class="s">Mensile · senza fine · prossima 27/12/2026</div></div>
+            <div class="r">+2.150,00 €</div></div>
+        </div>
+        <div class="mo-collapse"><span>Concluse · 2</span><span>›</span></div>
+        <button class="btn-primary mo-new">＋ Nuova ricorrente</button>
+      </div></div>
+      <p class="cap"><b>1a · Lista.</b> Il riepilogo in alto somma solo le rate future delle <i>uscite</i>. I piani a rate hanno la barra "pagate / totali" e la data di fine; Netflix e stipendio si leggono come oggi. Il form non sta più in fondo alla card: si apre con "Nuova ricorrente". Tap su una voce → dettaglio (3a).</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr">
+        <button class="back-link">‹ Altro</button>
+        <h1 class="page-title">Spese ricorrenti</h1>
+        <div class="mo-hero">
+          <div class="lbl">Rate ancora da pagare</div>
+          <div class="big">7.923,00 €</div>
+          <div class="s">3 piani attivi · prossima rata <b>10/12 · 100,00 €</b></div>
+        </div>
+        <div class="section-label">CONCLUSE</div>
+        <div class="mo-list">
+          <div class="mo-li done"><span class="ico">🎉</span>
+            <div class="info"><div class="t">iPhone a rate<span class="mo-badge">CONCLUSA</span></div><div class="s">24 rate · ultima il 05/09/2026</div>
+              <div class="mo-prog"><span class="bar"><i style="width:100%"></i></span><span>24 / 24</span></div></div>
+            <div class="r">1.199,00 €<small>totale</small></div></div>
+          <div class="mo-li done"><span class="ico">🏠</span>
+            <div class="info"><div class="t">Divano<span class="mo-badge">CHIUSA PRIMA</span></div><div class="s">8 di 10 rate · chiusa il 02/11/2026</div>
+              <div class="mo-prog"><span class="bar"><i style="width:80%"></i></span><span>8 / 10</span></div></div>
+            <div class="r">720,00 €<small>pagato</small></div></div>
+        </div>
+        <div class="mo-warn">Le rate già inserite restano in Movimenti anche se elimini il piano.</div>
+      </div>
+      <div class="mo-toast">🎉 Piano "iPhone a rate" completato</div>
+      </div>
+      <p class="cap"><b>1b · Concluse.</b> Un piano finito non scompare: resta qui, sbiadito, con totale pagato. All'avvio in cui viene inserita l'ultima rata compare un avviso. Tecnicamente il piano resta nello store con <code>done = count</code>.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 2. NUOVA RICORRENTE ============ -->
+<section class="gal-sec">
+  <h2>2 · Nuova ricorrente</h2>
+  <div class="gal">
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr mo-form">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="add-head"><h1 class="page-title">Nuova ricorrente</h1>
+          <div class="type-toggle"><button class="selected">Uscita</button><button>Entrata</button></div></div>
+        <div class="field-list" style="margin-top:14px">
+          <div class="field-row"><span>Nome</span><span class="val on">Prestito ristrutturazione</span></div>
+          <div class="field-row"><span>Categoria</span><span class="val on">🏠 Casa · Manutenzione <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">QUANDO</div>
+        <div class="field-list">
+          <div class="field-row"><span>Prima rata</span><span class="val on">15/01/2027</span></div>
+          <div class="field-row"><span>Ogni</span><span class="val on">Mese <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">DURATA</div>
+        <div class="mo-seg mo-block"><button>Senza fine</button><button>Fino al</button><button class="on">N rate</button></div>
+        <div class="field-list">
+          <div class="field-row sel"><span>Numero di rate</span><span class="val on">36</span></div>
+          <div class="field-row"><span>Ultima rata</span><span class="val on">15/12/2029 <span class="hint">calcolata</span></span></div>
+        </div>
+        <div class="section-label">IMPORTO</div>
+        <div class="mo-seg mo-block"><button class="on">A rata</button><button>Totale</button></div>
+        <div class="field-list">
+          <div class="field-row"><span>Importo della rata</span><span class="val on">250,00 €</span></div>
+        </div>
+        <div class="mo-sum">
+          <div class="t">36 rate da 250,00 €</div>
+          <div class="s">dal <b>15/01/2027</b> al <b>15/12/2029</b> · totale <b>9.000,00 €</b></div>
+        </div>
+        <button class="btn-primary">Salva piano</button>
+      </div></div>
+      <p class="cap"><b>2a · A rate, importo per rata.</b> Stesse scelte di oggi (tipo, nome, categoria, prima scadenza, frequenza) più due blocchi: <b>Durata</b> e <b>Importo</b>. Con "N rate" l'app calcola la data dell'ultima rata. Il riepilogo verde dice cosa succederà prima di salvare.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr mo-form">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="add-head"><h1 class="page-title">Nuova ricorrente</h1>
+          <div class="type-toggle"><button class="selected">Uscita</button><button>Entrata</button></div></div>
+        <div class="field-list" style="margin-top:14px">
+          <div class="field-row"><span>Nome</span><span class="val on">Apparecchio dentista</span></div>
+          <div class="field-row"><span>Categoria</span><span class="val on">💊 Salute · Visite mediche <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">QUANDO</div>
+        <div class="field-list">
+          <div class="field-row"><span>Prima rata</span><span class="val on">10/01/2027</span></div>
+          <div class="field-row"><span>Ogni</span><span class="val on">Mese <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">DURATA</div>
+        <div class="mo-seg mo-block"><button>Senza fine</button><button>Fino al</button><button class="on">N rate</button></div>
+        <div class="field-list">
+          <div class="field-row"><span>Numero di rate</span><span class="val on">3</span></div>
+          <div class="field-row"><span>Ultima rata</span><span class="val on">10/03/2027 <span class="hint">calcolata</span></span></div>
+        </div>
+        <div class="section-label">IMPORTO</div>
+        <div class="mo-seg mo-block"><button>A rata</button><button class="on">Totale</button></div>
+        <div class="field-list">
+          <div class="field-row sel"><span>Importo totale</span><span class="val on">1.000,00 €</span></div>
+          <div class="field-row"><span>Ogni rata</span><span class="val on">333,33 € <span class="hint">calcolata</span></span></div>
+        </div>
+        <div class="mo-sum">
+          <div class="t">3 rate · totale 1.000,00 €</div>
+          <div class="s"><b>333,33 €</b> + <b>333,33 €</b> + <b>333,34 €</b> · l'ultima rata prende il centesimo di resto</div>
+        </div>
+        <button class="btn-primary">Salva piano</button>
+      </div></div>
+      <p class="cap"><b>2b · A rate, importo totale da dividere.</b> Si scrive il totale e l'app lo divide in centesimi interi. Se la divisione non è esatta il resto va sull'ultima rata, e il riepilogo lo dice in chiaro (domanda D1).</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr mo-form">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="add-head"><h1 class="page-title">Nuova ricorrente</h1>
+          <div class="type-toggle"><button class="selected">Uscita</button><button>Entrata</button></div></div>
+        <div class="field-list" style="margin-top:14px">
+          <div class="field-row"><span>Nome</span><span class="val on">Palestra</span></div>
+          <div class="field-row"><span>Categoria</span><span class="val on">🎉 Svago · Sport <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">QUANDO</div>
+        <div class="field-list">
+          <div class="field-row"><span>Prima rata</span><span class="val on">20/08/2026</span></div>
+          <div class="field-row"><span>Ogni</span><span class="val on">Mese <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">DURATA</div>
+        <div class="mo-seg mo-block"><button>Senza fine</button><button class="on">Fino al</button><button>N rate</button></div>
+        <div class="field-list">
+          <div class="field-row sel"><span>Fino al</span><span class="val on">30/06/2027</span></div>
+          <div class="field-row"><span>Numero di rate</span><span class="val on">11 <span class="hint">calcolato</span></span></div>
+        </div>
+        <div class="section-label">IMPORTO</div>
+        <div class="mo-seg mo-block"><button class="on">A rata</button><button>Totale</button></div>
+        <div class="field-list">
+          <div class="field-row"><span>Importo della rata</span><span class="val on">39,00 €</span></div>
+        </div>
+        <div class="mo-sum">
+          <div class="t">11 rate da 39,00 €</div>
+          <div class="s">dal <b>20/08/2026</b> al <b>20/06/2027</b> · totale <b>429,00 €</b></div>
+        </div>
+        <button class="btn-primary">Salva piano</button>
+      </div></div>
+      <p class="cap"><b>2c · Fino a una data.</b> Si sceglie la data di fine e l'app conta quante scadenze ci cadono dentro: l'ultima rata è il 20/06, perché il 20/07 supera il 30/06. Si salva solo il numero di rate, così data e numero non possono mai contraddirsi. La prima rata è nel passato: al salvataggio compare la domanda di 2e.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr mo-form">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="add-head"><h1 class="page-title">Nuova ricorrente</h1>
+          <div class="type-toggle"><button class="selected">Uscita</button><button>Entrata</button></div></div>
+        <div class="field-list" style="margin-top:14px">
+          <div class="field-row"><span>Nome</span><span class="val on">Assicurazione casa</span></div>
+          <div class="field-row"><span>Categoria</span><span class="val on">🏠 Casa · Altro <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">QUANDO</div>
+        <div class="field-list">
+          <div class="field-row"><span>Prima rata</span><span class="val on">01/03/2027</span></div>
+          <div class="field-row"><span>Ogni</span><span class="val on">Anno <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">DURATA</div>
+        <div class="mo-seg mo-block"><button>Senza fine</button><button class="on">Fino al</button><button>N rate</button></div>
+        <div class="field-list">
+          <div class="field-row err sel"><span>Fino al</span><span class="val on">31/12/2026</span></div>
+          <div class="field-row"><span>Numero di rate</span><span class="val">—</span></div>
+        </div>
+        <div class="mo-err">La data di fine viene prima della prima rata (01/03/2027). Sposta la fine o la prima rata.</div>
+        <div class="section-label">IMPORTO</div>
+        <div class="mo-seg mo-block"><button class="on">A rata</button><button>Totale</button></div>
+        <div class="field-list">
+          <div class="field-row"><span>Importo della rata</span><span class="val on">180,00 €</span></div>
+        </div>
+        <button class="btn-primary" disabled>Salva piano</button>
+      </div></div>
+      <p class="cap"><b>2d · Errori.</b> Fine prima dell'inizio, 0 rate, totale minore di 1 centesimo per rata: il pulsante resta spento e il messaggio dice come rimediare. "Totale" non c'è con "Senza fine" (non si può dividere un totale per infinito).</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr mo-form" style="opacity:.9">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="add-head"><h1 class="page-title">Nuova ricorrente</h1>
+          <div class="type-toggle"><button class="selected">Uscita</button><button>Entrata</button></div></div>
+        <div class="field-list" style="margin-top:14px">
+          <div class="field-row"><span>Nome</span><span class="val on">Finanziamento TV</span></div>
+          <div class="field-row"><span>Categoria</span><span class="val on">🎉 Svago · Elettronica <span class="chev">›</span></span></div>
+        </div>
+        <div class="section-label">QUANDO</div>
+        <div class="field-list">
+          <div class="field-row"><span>Prima rata</span><span class="val on">05/03/2026</span></div>
+          <div class="field-row"><span>Ogni</span><span class="val on">Mese <span class="chev">›</span></span></div>
+        </div>
+      </div>
+      <div class="mo-dim"></div>
+      <div class="mo-dialog">
+        <h3>10 rate sono già scadute</h3>
+        <div class="sub">La prima rata è il 05/03/2026. Dal 05/03 al 05/12/2026 ci sono 10 scadenze su 20.</div>
+        <div class="mo-radio on"><span class="dot"></span><div><div class="t">Le ho già registrate</div><div class="s">Parti dalla prossima, il <b>05/01/2027</b>. Le 10 rate passate contano come pagate.</div></div></div>
+        <div class="mo-radio"><span class="dot"></span><div><div class="t">Inseriscile adesso</div><div class="s">Crea 10 movimenti da 45,00 € con la loro data (450,00 €).</div></div></div>
+        <div class="btns"><button class="btn-primary">Salva piano</button><button class="mo-link">Annulla</button></div>
+      </div>
+      </div>
+      <p class="cap"><b>2e · Prima rata nel passato.</b> Oggi l'app inserisce subito tutte le scadenze arretrate. Per un finanziamento iniziato mesi fa questo crea doppioni se le rate le hai già segnate a mano. La scelta proposta è "le ho già registrate", che non crea movimenti.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 3. DETTAGLIO ============ -->
+<section class="gal-sec">
+  <h2>3 · Dettaglio di un piano</h2>
+  <div class="gal">
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="mo-hero">
+          <div class="mo-ring"><span class="em">🚗</span><div><div class="t">Finanziamento auto</div><div class="s">Automobile · Finanziamento · ogni mese il 15</div></div></div>
+          <div class="mo-prog" style="margin-top:14px"><span class="bar" style="height:10px"><i style="width:19%"></i></span><span>7 / 36</span></div>
+          <div class="mo-kpi">
+            <div><span class="lbl">Pagato</span><b>1.750 €</b></div>
+            <div><span class="lbl">Manca</span><b>7.250 €</b></div>
+            <div><span class="lbl">Ultima rata</span><b>15/04/29</b></div>
+          </div>
+        </div>
+        <div class="section-label">RATE</div>
+        <div class="mo-list mo-tl">
+          <div class="mo-li paid"><span class="n">6</span><div class="info"><div class="t">15 ottobre 2026</div><div class="s">in Movimenti</div></div><div class="r">250,00 €</div></div>
+          <div class="mo-li paid"><span class="n">7</span><div class="info"><div class="t">15 novembre 2026</div><div class="s">in Movimenti</div></div><div class="r">250,00 €</div></div>
+          <div class="mo-li next"><span class="n">8</span><div class="info"><div class="t">15 dicembre 2026</div><div class="s">prossima · tra 10 giorni</div></div><div class="r">250,00 €</div></div>
+          <div class="mo-li"><span class="n">9</span><div class="info"><div class="t">15 gennaio 2027</div></div><div class="r">250,00 €</div></div>
+          <div class="mo-li"><span class="n">10</span><div class="info"><div class="t">15 febbraio 2027</div></div><div class="r">250,00 €</div></div>
+        </div>
+        <div class="mo-collapse" style="margin-top:10px"><span>Altre 26 rate</span><span>›</span></div>
+        <div class="mo-actions">
+          <button class="btn-secondary">Chiudi in anticipo</button>
+          <button class="btn-secondary danger">Elimina piano</button>
+        </div>
+      </div></div>
+      <p class="cap"><b>3a · Dettaglio.</b> Si apre toccando un piano nella lista. Mostra quanto è pagato e quanto manca, le ultime rate inserite e le prossime. Le date vengono tutte dalla prima rata: se il piano parte il 31, a febbraio va al 28 e a marzo torna al 31.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr" style="opacity:.9">
+        <button class="back-link">‹ Spese ricorrenti</button>
+        <div class="mo-hero">
+          <div class="mo-ring"><span class="em">🚗</span><div><div class="t">Finanziamento auto</div><div class="s">Automobile · Finanziamento · ogni mese il 15</div></div></div>
+          <div class="mo-prog" style="margin-top:14px"><span class="bar" style="height:10px"><i style="width:19%"></i></span><span>7 / 36</span></div>
+        </div>
+      </div>
+      <div class="mo-dim"></div>
+      <div class="mo-dialog">
+        <h3>Chiudere il piano adesso?</h3>
+        <div class="sub">Le 7 rate già in Movimenti restano. Le 29 rate future (7.250,00 €) non verranno più inserite.</div>
+        <div class="mo-warn">Se hai estinto il finanziamento pagando una somma unica, registrala come spesa normale dal wizard.</div>
+        <div class="btns"><button class="btn-primary">Chiudi il piano</button><button class="mo-link">Annulla</button></div>
+      </div>
+      </div>
+      <p class="cap"><b>3b · Chiudi in anticipo.</b> Il piano passa nelle Concluse con l'etichetta "chiusa prima" (1b). Non tocca i movimenti esistenti. "Elimina piano" chiede una conferma analoga e toglie il piano anche dalle Concluse.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 4. MOVIMENTI E MENU ============ -->
+<section class="gal-sec">
+  <h2>4 · Dove si vedono le rate</h2>
+  <div class="gal">
+
+    <div class="shot">
+      <div class="phone" data-nav="list"><div class="scr">
+        <h1 class="page-title">Movimenti</h1>
+        <div class="day-h"><span>MARTEDÌ 15 DICEMBRE</span><span>−292,30 €</span></div>
+        <div class="mo-exps">
+          <div class="exp-item"><span class="ico">🚗</span>
+            <div class="info"><div class="cat">Finanziamento</div><div class="note">Rata 8/36 · Finanziamento auto</div>
+              <div class="meta"><span class="tag rate">🔁 rata 8 di 36</span></div></div>
+            <span class="amt">−250,00 €</span></div>
+          <div class="exp-item"><span class="ico">🍽️</span>
+            <div class="info"><div class="cat">Spesa</div><div class="note">Esselunga</div></div>
+            <span class="amt">−42,30 €</span></div>
+        </div>
+        <div class="day-h"><span>SABATO 12 DICEMBRE</span><span>−13,99 €</span></div>
+        <div class="mo-exps">
+          <div class="exp-item"><span class="ico">🔁</span>
+            <div class="info"><div class="cat">Streaming</div><div class="note">Ricorrente: Netflix</div></div>
+            <span class="amt">−13,99 €</span></div>
+        </div>
+        <div class="day-h"><span>GIOVEDÌ 10 DICEMBRE</span><span>−100,00 €</span></div>
+        <div class="mo-exps">
+          <div class="exp-item"><span class="ico">🎉</span>
+            <div class="info"><div class="cat">Hobby</div><div class="note">Rata 3/6 · Corso d'inglese</div>
+              <div class="meta"><span class="tag rate">🔁 rata 3 di 6</span></div></div>
+            <span class="amt">−100,00 €</span></div>
+        </div>
+      </div></div>
+      <p class="cap"><b>4a · Movimenti (vista al 15 dicembre).</b> Una rata è un movimento normale: conta nelle statistiche come una spesa qualsiasi, con la sua categoria. Cambia solo la nota ("Rata 8/36 · …"). L'etichetta 🔁 è facoltativa: si ricava dalla nota, senza campi nuovi nei movimenti.</p>
+    </div>
+
+    <div class="shot">
+      <div class="phone" data-nav="more"><div class="scr">
+        <h1 class="page-title">Altro</h1>
+        <div class="mo-list mo-menu">
+          <div class="mo-li"><span class="ico">🎯</span><div class="info"><div class="t">Budget</div><div class="s">limiti mensili e obiettivo di risparmio</div></div><span class="chev">›</span></div>
+          <div class="mo-li"><span class="ico">🔁</span><div class="info"><div class="t">Spese ricorrenti<span class="new-pill">NUOVO</span></div><div class="s">anche a rate, con inizio e fine · 3 piani attivi</div></div><span class="chev">›</span></div>
+          <div class="mo-li"><span class="ico">☁️</span><div class="info"><div class="t">Backup Google Drive</div><div class="s">backup automatico mensile</div></div><span class="chev">›</span></div>
+          <div class="mo-li"><span class="ico">🗂️</span><div class="info"><div class="t">Dati</div><div class="s">esporta, importa, cancella</div></div><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="mo-toast">2 rate inserite · Finanziamento auto, Palestra</div>
+      </div>
+      <p class="cap"><b>4b · Menu Altro e avvio.</b> Il sottotitolo dice che ora ci sono le rate e quanti piani sono attivi. All'avvio, come oggi, un avviso riassume le rate inserite in automatico, con i nomi dei piani.</p>
+    </div>
+
+  </div>
+</section>
+
+<div style="height:60px"></div>
+
+<script>
+  const tpl = document.getElementById('nav-tpl');
+  document.querySelectorAll('.phone').forEach(p => {
+    const nav = tpl.content.firstElementChild.cloneNode(true);
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === p.dataset.nav));
+    p.appendChild(nav);
+  });
+</script>
+</body>
+</html>

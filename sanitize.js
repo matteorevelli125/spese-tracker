@@ -94,6 +94,17 @@ const Sanitize = (() => {
     const rec = { name: cleanStr(r.name, 80), amount, type: r.type === 'income' ? 'income' : 'expense',
       cat: cleanStr(r.cat, 40), sub: cleanStr(r.sub, 60),
       freq: r.freq === 'yearly' ? 'yearly' : 'monthly', nextDue: r.nextDue };
+    // Campi dei piani a rate (docs/studio-ricorrenti-rate.md): solo se presenti e coerenti.
+    if (Number.isInteger(r.day) && r.day >= 1 && r.day <= 31) rec.day = r.day;
+    if (isDateStr(r.start) && Number.isInteger(r.count) && r.count >= 1 && r.count <= 600) {
+      rec.start = r.start;
+      rec.count = r.count;
+      rec.done = Number.isInteger(r.done) && r.done > 0 ? Math.min(r.done, r.count) : 0;
+      const total = cleanAmount(r.total);
+      // il totale deve dare almeno 1 centesimo per rata ed essere coerente con la rata salvata
+      if (total && M.toCents(amount) === Math.floor(M.toCents(total) / r.count)) rec.total = total;
+      if (isDateStr(r.closedAt)) rec.closedAt = r.closedAt;
+    }
     if (opts.keepId && isPosInt(r.id)) rec.id = r.id;
     return rec;
   }

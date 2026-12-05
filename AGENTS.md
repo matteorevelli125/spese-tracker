@@ -27,7 +27,7 @@ PWA personale per le spese, con un solo utente. È scritta in JavaScript puro, s
 ## Comandi
 
 ```bash
-node --test                    # test unitari (money, ledger, sanitize): Node ≥ 20, nessuna dipendenza
+node --test                    # test unitari (money, schedule, ledger, sanitize): Node ≥ 20, nessuna dipendenza
 python3 -m http.server 8123    # app in locale (anche "spese" in .claude/launch.json)
 ./deploy.sh <branch>           # SOLO con il via dell'utente: merge PR → main, bump cache SW, deploy, verifica HTTP 200
 ```
@@ -41,12 +41,12 @@ Non ci sono moduli ES: gli script sono globali e si caricano in ordine da `index
 | `categories.js` | Categorie e sottocategorie. Gli `id` sono salvati nei record. |
 | `snapshots.js` | Copie di sicurezza nel DB separato `spese-tracker-backup`. |
 | `db.js` | IndexedDB `spese-tracker`, oggi v3: apertura, migrazione, blocchi tra istanze, transazioni. |
-| `money.js`, `ledger.js`, `sanitize.js` | Logica **pura**: centesimi, saldi e split, sanificazione dell'import. Testate con Node. |
+| `money.js`, `schedule.js`, `ledger.js`, `sanitize.js` | Logica **pura**: centesimi, date e importi delle ricorrenti e dei piani a rate, saldi e split, sanificazione dell'import. Testate con Node. |
 | `backup.js` | `buildBackup()`, l'unico serializzatore (export JSON e Drive). |
 | `ui.js`, `people.js` | Pannelli, conferme e avatar; rubrica delle persone. |
 | `drive.js`, `drive-config.js` | Backup su Google Drive, tutto lato client. |
 | `app.js` | Wizard, Movimenti, Statistiche, Budget, Altro, import/export, avvio. Le metriche si calcolano qui, dentro i `render*`. |
-| `split-ui.js`, `people-ui.js`, `events-ui.js` | Pagato da / Diviso con; Condivise › Persone; Condivise › Eventi. |
+| `split-ui.js`, `people-ui.js`, `events-ui.js`, `recurring-ui.js` | Pagato da / Diviso con; Condivise › Persone; Condivise › Eventi; Altro › Spese ricorrenti (anche a rate). |
 | `sw.js` | Service worker "prima la cache", con versioni intere `spese-vNN`. |
 
 I dettagli (store, flussi di avvio, aggiornamento, import ed export) e le ricette per le modifiche frequenti sono in [docs/architettura.md](docs/architettura.md).
@@ -55,7 +55,7 @@ I dettagli (store, flussi di avvio, aggiornamento, import ed export) e le ricett
 
 Il controllo dipende da cosa tocca la modifica. Una modifica è finita quando sono verdi tutti i controlli che la riguardano:
 
-- **Logica pura** (`money`, `ledger`, `sanitize`): `node --test`, con un test nuovo per il caso aggiunto.
+- **Logica pura** (`money`, `schedule`, `ledger`, `sanitize`): `node --test`, con un test nuovo per il caso aggiunto.
 - **Numeri, render, DB, import o export**: golden test sui dati reali con **0 differenze**, a parte le aggiunte volute all'interfaccia. La procedura è in [tools/golden/README.md](tools/golden/README.md).
 - **Spese condivise, persone, eventi e rimborsi**: lo scenario E2E deve passare tutti i controlli. Vedi [tools/e2e/README.md](tools/e2e/README.md).
 - **Interfaccia**: prova nel browser a 375 px di larghezza, sia con il tema chiaro sia con quello scuro, senza errori in console.

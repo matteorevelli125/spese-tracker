@@ -7,11 +7,11 @@ Riferimento tecnico per chi modifica il codice, persona o agente. Le regole di p
 - **PWA statica**: niente build e niente moduli ES. `index.html` carica gli script in quest'ordine, e ogni script vede le globali dei precedenti:
 
   ```
-  categories → snapshots → db → money → ledger → sanitize → backup → ui → people
-  → drive-config → drive → app → split-ui → people-ui → events-ui
+  categories → snapshots → db → money → schedule → ledger → sanitize → backup → ui → people
+  → drive-config → drive → app → split-ui → people-ui → events-ui → recurring-ui
   ```
 
-  `money.js`, `ledger.js` e `sanitize.js` si esportano anche con `module.exports`, per i test con Node.
+  `money.js`, `schedule.js`, `ledger.js` e `sanitize.js` si esportano anche con `module.exports`, per i test con Node.
 - **Separazione**: i calcoli delle spese condivise sono funzioni **pure** in `Ledger`, senza DB né DOM. I moduli `*-ui.js` disegnano soltanto. Le metriche storiche (Statistiche, cruscotto, insight, budget, saldo cumulato) restano invece dentro i `render*` di `app.js`, e vengono verificate dall'esterno con il golden test.
 - **Viste**: ogni vista è una `<section id="view-…">` di `index.html` e si apre con `showView(name)`. Le viste di dettaglio hanno `data-parent` (`settings` per Altro, `share` per Condivise), che tiene evidenziata la tab giusta in basso. I pulsanti `[data-open]` e `[data-back]` aprono una vista o tornano indietro. La barra in basso è: `add` · `list` · `stats` · `share` · `settings`. Le scorciatoie PWA aprono una vista diretta con `?view=stats` o `?view=list`.
 
@@ -23,7 +23,7 @@ Riferimento tecnico per chi modifica il codice, persona o agente. Le regole di p
 |---|---|---|
 | `expenses` | `id` autoincrement, indice `date` | Movimenti, con il modello in [requisiti §3.1](requisiti-condivise.md). |
 | `budgets` | `cat` | `{cat, amount}`, il budget mensile per macro categoria. |
-| `recurring` | `id` autoincrement | Spese ricorrenti, inserite all'avvio da `applyRecurring()`. |
+| `recurring` | `id` autoincrement | Spese ricorrenti, inserite all'avvio da `applyRecurring()`. Campi facoltativi: `day` (giorno originale del mese) e, per i piani a rate, `start`, `count`, `done`, `total`, `closedAt`. Un piano concluso ha `nextDue = 9999-12-31`. Vedi `docs/studio-ricorrenti-rate.md`. |
 | `meta` | `key` | `schemaVersion`, `upgradeNotice`, `savingsGoal`, `lastExportAt`, `lastBackupAt`, `lastBackupReminder`, `autoBackup` e i campi `drive*`. |
 | `people`, `events`, `settlements` | `id` UUID (stringa) | Aggiunti nella v3. Con gli UUID i riferimenti restano validi tra export e import. |
 
@@ -104,6 +104,7 @@ Con "Pagato da ‹persona›", l'importo scritto è il **totale pagato da lei**.
 | Saldi, storico di una persona, riepiloghi degli eventi | `Ledger.balances`, `timeline`, `eventSummaries`, `lastActivities`. Fanno un solo passaggio sui movimenti. |
 | Unione di due persone | `Ledger.mergePeople`, che produce le modifiche passate poi a `DB.applyChanges`. |
 | Evento in corso preselezionato nel wizard | `Ledger.eventsInProgress`, in `events-ui.js`. |
+| Ricorrenti e piani a rate | Date, importi e avanzamento in `Schedule` (`schedule.js`, testato). `applyRecurring()` in `app.js` li applica all'avvio; lista, form e dettaglio in `recurring-ui.js`. |
 | Elenco Movimenti | `renderList()`: pagine da `LIST_PAGE = 300` e "Mostra altri". I totali del giorno si calcolano su tutti i record. |
 | Statistiche | `renderStats()`, ricalcolata a ogni cambio di periodo. `renderStatsGlobals()` (saldo cumulato, cruscotto, insight) si calcola solo all'apertura della vista. |
 | Export CSV | `exportData('csv')`. La colonna `importo` contiene la mia quota. |

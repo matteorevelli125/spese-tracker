@@ -97,7 +97,10 @@ async function renderMoreMenu() {
   if (budgets.length) parts.push(`${budgets.length} budget ${budgets.length === 1 ? 'mensile' : 'mensili'}`);
   if (goal && goal.amount) parts.push(`obiettivo ${goal.label || 'di risparmio'}`);
   $('#menuBudgetSub').textContent = parts.join(' · ') || 'budget mensili e obiettivo di risparmio';
-  $('#menuRecSub').textContent = rec.length ? `${rec.length} ${rec.length === 1 ? 'attiva' : 'attive'}` : 'nessuna: mensili e annuali, inserite in automatico';
+  const recActive = rec.filter(r => !Schedule.isClosed(r)), recPlans = recActive.filter(Schedule.isPlan).length;
+  $('#menuRecSub').textContent = recActive.length
+    ? `${recActive.length} ${recActive.length === 1 ? 'attiva' : 'attive'}${recPlans ? ` · ${recPlans} a rate` : ''}`
+    : 'nessuna: mensili e annuali, anche a rate';
   const lastTxt = last ? `ultimo backup ${new Date(last).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'nessun backup ancora';
   $('#menuDriveSub').textContent = granted ? lastTxt : `non collegato · ${lastTxt}`;
 }
@@ -1208,93 +1211,35 @@ function renderGoalEditor(goal) {
   $('#goalCancelBtn').onclick = () => renderGoal();
 }
 
-/* ---------- Movimenti ricorrenti (uscite ed entrate) ---------- */
-function fillRecSelectors() {
-  const ts = $('#recType'), cs = $('#recCat'), ss = $('#recSub');
-  const sync = () => {
-    const income = ts.value === 'income';
-    const list = income ? INCOME_CATEGORIES : CATEGORIES;
-    cs.innerHTML = list.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
-    ss.style.display = income ? 'none' : '';
-    if (!income) ss.innerHTML = catById(cs.value).subs.map(s => `<option>${s}</option>`).join('');
-  };
-  ts.addEventListener('change', sync);
-  cs.addEventListener('change', () => {
-    if (ts.value === 'expense') $('#recSub').innerHTML = catById(cs.value).subs.map(s => `<option>${s}</option>`).join('');
-  });
-  sync();
-}
-
-$('#recAddBtn').addEventListener('click', async () => {
-  const name = $('#recName').value.trim();
-  const amount = parseFloat($('#recAmount').value);
-  const start = $('#recStart').value;
-  const income = $('#recType').value === 'income';
-  if (!name || !(amount > 0) || !start) { toast('Compila nome, importo e prima scadenza'); return; }
-  await DB.addRecurring({
-    name, amount: Math.round(amount * 100) / 100,
-    type: income ? 'income' : 'expense',
-    cat: $('#recCat').value,
-    sub: income ? incomeCatById($('#recCat').value).name : $('#recSub').value,
-    freq: $('#recFreq').value,
-    nextDue: start,
-  });
-  $('#recName').value = ''; $('#recAmount').value = '';
-  await applyRecurring();
-  renderRecurring();
-  toast('Ricorrente aggiunta');
-});
-
-async function renderRecurring() {
-  const list = await DB.allRecurring();
-  const wrap = $('#recList');
-  wrap.innerHTML = list.length ? '' : '<div class="empty">Nessuna spesa ricorrente.</div>';
-  list.forEach(r => {
-    const income = isIncome(r);
-    const c = income ? incomeCatById(r.cat) : catById(r.cat);
-    const item = document.createElement('div');
-    item.className = 'rec-item' + (income ? ' income' : '');
-    item.innerHTML = `<span class="ico">${c.icon}</span>
-      <div class="info">${esc(r.name)}
-        <small>${r.freq === 'monthly' ? 'Mensile' : 'Annuale'} · ${esc(r.sub)} · prossima ${new Date(r.nextDue + 'T12:00').toLocaleDateString('it-IT')}</small>
-      </div>
-      <div class="rec-end">
-        <span class="amt">${income ? '+' : '−'}${fmt(r.amount).replace('€', '').trim()} €</span>
-        <button class="btn-danger-link">Elimina</button>
-      </div>`;
-    item.querySelector('button').onclick = async () => {
-      await DB.deleteRecurring(r.id);
-      renderRecurring();
-    };
-    wrap.appendChild(item);
-  });
+/* ---------- Movimenti ricorrenti (uscite ed entrate) e piani a rate ---------- */
+// Interfaccia in recurring-ui.js, date e importi in schedule.js (docs/studio-ricorrenti-rate.md).
+function renderRecurring() {
+  if (typeof RecurringUI !== 'undefined') return RecurringUI.renderList();
 }
 
 // All'avvio inserisce automaticamente le occorrenze scadute (recupera anche più periodi arretrati).
 async function applyRecurring() {
   const list = await DB.allRecurring();
   const today = todayStr();
+  // D4: giorno originale delle ricorrenti già scivolate a fine mese, ricavato una volta dai movimenti.
+  const hist = list.some(Schedule.needsHistory) ? await DB.allExpenses() : [];
   let inserted = 0;
+  const completed = [];
   for (const r of list) {
-    let due = r.nextDue;
-    let guard = 0;
-    while (due <= today && guard++ < 240) {
-      await DB.addExpense({ date: due, amount: r.amount, type: r.type || 'expense', cat: r.cat, sub: r.sub, note: `Ricorrente: ${r.name}`, ts: Date.now() });
+    const day = Schedule.needsHistory(r) ? Schedule.inferDay(r, hist) : undefined;
+    const { items, patch } = Schedule.advance(r, today, { day });
+    for (const it of items) {
+      await DB.addExpense({ date: it.date, amount: it.amount, type: r.type || 'expense', cat: r.cat, sub: r.sub, note: it.note, ts: Date.now() });
       inserted++;
-      const d = new Date(due + 'T12:00');
-      if (r.freq === 'monthly') {
-        // mantiene il giorno del mese, con clamp a fine mese (es. 31 → 30 aprile)
-        const day = new Date(r.nextDue + 'T12:00').getDate();
-        const n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
-        n.setDate(Math.min(day, new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate()));
-        due = dstr(n);
-      } else {
-        due = dstr(new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()));
-      }
     }
-    if (due !== r.nextDue) await DB.putRecurring({ ...r, nextDue: due });
+    if (!patch) continue;
+    const next = { ...r, ...patch };
+    await DB.putRecurring(next);
+    if (items.length && Schedule.isPlan(r) && !Schedule.isClosed(r) && Schedule.isClosed(next)) completed.push(r.name);
   }
-  if (inserted) toast(`${inserted} movimenti ricorrenti inseriti`);
+  if (completed.length) toast(`🎉 ${completed.length === 1 ? `Piano "${completed[0]}" completato` : `${completed.length} piani completati`} · ${inserted} movimenti inseriti`);
+  else if (inserted) toast(`${inserted} movimenti ricorrenti inseriti`);
+  return inserted;
 }
 
 /* ---------- Export / Import ---------- */
@@ -1662,9 +1607,7 @@ function showUpdateBanner() {
 /* ---------- Avvio ---------- */
 (async function init() {
   $('#dateInput').value = todayStr();
-  $('#recStart').value = todayStr();
   renderCatGrid();
-  fillRecSelectors();
   registerServiceWorker(); // prima di aspettare il DB: il controllo aggiornamenti parte subito
   await migrateData();
   await applyRecurring();
